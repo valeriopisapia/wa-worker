@@ -1,0 +1,39 @@
+{
+  "name": "zapier-ftp-wa-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone worker: SFTP → WhatsApp Business (no Zapier)",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js",
+    "local:up": "docker compose -f docker-compose.local.yml up -d",
+    "local:down": "docker compose -f docker-compose.local.yml down",
+    "local:nuke": "docker compose -f docker-compose.local.yml down -v",
+    "local:logs": "docker compose -f docker-compose.local.yml logs -f",
+    "local:seed:db": "node scripts/local/seed-db.js",
+    "local:seed:sftp": "node scripts/local/seed-sftp.js",
+    "local:seed": "npm run local:seed:db && npm run local:seed:sftp",
+    "local:reset": "node scripts/local/reset.js",
+    "local:run": "node index.js",
+    "heroku:split": "cd \"$(git rev-parse --show-toplevel)\" && git subtree split --prefix worker -b heroku-worker",
+    "heroku:push": "cd \"$(git rev-parse --show-toplevel)\" && git push heroku-worker heroku-worker:main",
+    "deploy:heroku": "npm run heroku:split && npm run heroku:push",
+    "deploy:heroku:force": "npm run heroku:split && cd \"$(git rev-parse --show-toplevel)\" && git push heroku-worker heroku-worker:main --force",
+    "github:push": "bash scripts/publish-github.sh",
+    "github:push:force": "bash scripts/publish-github.sh",
+    "deploy:github": "bash scripts/publish-github.sh",
+    "deploy:github:force": "bash scripts/publish-github.sh"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1032.0",
+    "@aws-sdk/s3-request-presigner": "^3.1032.0",
+    "basic-ftp": "^5.2.2",
+    "dotenv": "^16.4.5",
+    "pg": "^8.11.0",
+    "ssh2": "^1.15.0"
+  }
+}
