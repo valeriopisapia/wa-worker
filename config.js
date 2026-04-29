@@ -16,8 +16,6 @@ function optional(name, def = '') {
 const PROTOCOL = optional('REMOTE_FS_PROTOCOL', 'sftp').toLowerCase();
 
 module.exports = {
-  DATABASE_URL: required('DATABASE_URL'),
-
   REMOTE_HOST: required('SFTP_HOST'),
   REMOTE_USER: required('SFTP_USER'),
   REMOTE_PASS: (process.env.SFTP_PASS ?? process.env.SFTP_PASSWORD ?? '').toString().trim(),

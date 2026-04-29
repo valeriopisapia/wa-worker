@@ -1,7 +1,7 @@
 'use strict';
 
 const crypto = require('crypto');
-const db = require('./db');
+const db = require('./state');
 const sftp = require('./sftp');
 const wa = require('./whatsapp');
 const r2 = require('./r2');
@@ -92,7 +92,7 @@ async function run() {
         const up = await uploadAndPresign(file.agent_folder, file.file_name, buf);
         mediaUrl = up.url;
         r2Key = up.key;
-        console.log(`[worker] R2 key=${r2Key}`);
+        console.log(`[worker] R2 key=${r2Key} | mediaUrl=${mediaUrl}`);
       }
 
       // 4) Invia il messaggio WhatsApp.
@@ -119,16 +119,10 @@ async function run() {
         }
       }
 
-      // 5b) Cancella il PDF da R2 (il media è già stato fetchato da Twilio
-      //     al momento dell'invio; possiamo pulire subito).
-      if (r2Key) {
-        try {
-          await r2.deleteObject(r2Key);
-          console.log(`[worker] R2 object deleted: ${r2Key}`);
-        } catch (r2Err) {
-          console.warn(`[worker] R2 delete failed for ${r2Key}: ${r2Err.message}`);
-        }
-      }
+      // 5b) R2 cleanup è delegato alla lifecycle rule del bucket (expire 1 giorno,
+      //     prefix outbound/). Non cancelliamo subito: Twilio fetcha il media
+      //     in modo asincrono dopo aver accettato la richiesta, e una delete
+      //     immediata causerebbe un 404 prima che il fetch avvenga.
 
       // 6) Marca il file come processato (dedup futuro).
       await db.markProcessed({

@@ -84,12 +84,17 @@ async function sendMessage(toPhone, fileName, opts = {}) {
 
   if (cfg.TWILIO_CONTENT_SID) {
     // Approved WhatsApp Content Template.
-    //   - ContentSid selects the template
-    //   - ContentVariables fills {{1}} (= filename) in the body
-    //   - MediaUrl overrides the sample URL and fills the DOCUMENT header
+    // For document templates with a variable header URL:
+    //   {{1}} = media URL (document header), {{2}} = filename (body)
+    // MediaUrl is ignored by Twilio when ContentSid is set — the URL must
+    // be passed via ContentVariables as the header variable.
     form.ContentSid = cfg.TWILIO_CONTENT_SID;
-    form.ContentVariables = JSON.stringify({ 1: String(fileName || '') });
-    if (mediaUrl) form.MediaUrl = mediaUrl;
+    // {{1}} = filename (body), {{2}} = media URL (Media URL field)
+    if (mediaUrl) {
+      form.ContentVariables = JSON.stringify({ 1: String(fileName || ''), 2: String(mediaUrl) });
+    } else {
+      form.ContentVariables = JSON.stringify({ 1: String(fileName || '') });
+    }
   } else {
     // Freeform message — only works within the 24h session window, or in
     // the Twilio sandbox. Required for production outbound: use a template.

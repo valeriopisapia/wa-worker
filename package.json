@@ -19,10 +19,8 @@
     "local:seed": "npm run local:seed:db && npm run local:seed:sftp",
     "local:reset": "node scripts/local/reset.js",
     "local:run": "node index.js",
-    "heroku:split": "cd \"$(git rev-parse --show-toplevel)\" && git subtree split --prefix worker -b heroku-worker",
-    "heroku:push": "cd \"$(git rev-parse --show-toplevel)\" && git push heroku-worker heroku-worker:main",
-    "deploy:heroku": "npm run heroku:split && npm run heroku:push",
-    "deploy:heroku:force": "npm run heroku:split && cd \"$(git rev-parse --show-toplevel)\" && git push heroku-worker heroku-worker:main --force",
+    "deploy:heroku": "bash scripts/deploy-heroku.sh",
+    "deploy:heroku:force": "bash scripts/deploy-heroku.sh --force",
     "github:push": "bash scripts/publish-github.sh",
     "github:push:force": "bash scripts/publish-github.sh",
     "deploy:github": "bash scripts/publish-github.sh",
@@ -33,7 +31,7 @@
     "@aws-sdk/s3-request-presigner": "^3.1032.0",
     "basic-ftp": "^5.2.2",
     "dotenv": "^16.4.5",
-    "pg": "^8.11.0",
+    "node-cron": "^4.2.1",
     "ssh2": "^1.15.0"
   }
 }

@@ -77,10 +77,19 @@ async function presignGetUrl(key, expiresInSec) {
   );
 }
 
+async function getObject(key) {
+  const { Body } = await client().send(
+    new GetObjectCommand({ Bucket: cfg.R2_BUCKET, Key: key })
+  );
+  const chunks = [];
+  for await (const chunk of Body) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
+
 async function deleteObject(key) {
   await client().send(
     new DeleteObjectCommand({ Bucket: cfg.R2_BUCKET, Key: key })
   );
 }
 
-module.exports = { isEnabled, putObject, publicUrl, presignGetUrl, deleteObject };
+module.exports = { isEnabled, getObject, putObject, publicUrl, presignGetUrl, deleteObject };
